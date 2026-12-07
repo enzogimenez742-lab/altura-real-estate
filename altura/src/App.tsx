@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState, ReactNode } from 'react'
 import { useDB, log } from './store'
+import Nav from './Nav'
 import { AMENITIES } from './data'
 import { money, OPS, defaultFilters, match, sorters, nav } from './lib'
 import type { Property, Filters, Op, PType, Status, Inquiry } from './types'
 
-const btn = 'bg-forest text-white px-5 py-2.5 text-sm font-medium hover:bg-black transition-colors disabled:opacity-40'
-const btn2 = 'border border-neutral-900 px-5 py-2.5 text-sm font-medium hover:bg-neutral-900 hover:text-white transition-colors'
-const inp = 'border border-neutral-300 px-3 py-2 w-full bg-white text-sm'
+const btn = 'bg-forest text-white px-5 py-3 md:py-2.5 min-h-[44px] text-sm font-medium hover:bg-black transition-colors disabled:opacity-40'
+const btn2 = 'border border-neutral-900 px-5 py-3 md:py-2.5 min-h-[44px] text-sm font-medium hover:bg-neutral-900 hover:text-white transition-colors'
+const inp = 'border border-neutral-300 px-3 py-2.5 w-full bg-white text-base md:text-sm'
 const TYPES: PType[] = ['Casa', 'Departamento', 'Terreno', 'Local', 'Oficina', 'PH']
 const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="block text-sm"><span className="text-neutral-600">{label}</span><div className="mt-1">{children}</div></label>
 const Badge = ({ s }: { s: Status }) => <span className={`text-xs px-2 py-0.5 ${s === 'approved' ? 'bg-forest-100 text-forest' : s === 'pending' ? 'bg-neutral-200' : s === 'rejected' ? 'bg-black text-white' : 'border'}`}>{{ approved: 'Publicada', pending: 'Pendiente', rejected: 'Rechazada', draft: 'Borrador' }[s]}</span>
@@ -35,15 +36,7 @@ export default function App() {
   const link = 'px-3 py-2 text-sm hover:text-forest'
   return <div className="min-h-screen flex flex-col">
     <a href="#main" className="sr-only focus:not-sr-only">Saltar al contenido</a>
-    <header className="border-b sticky top-0 bg-white/95 backdrop-blur z-30"><nav className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-1" aria-label="Principal">
-      <a href="#/" className="font-serif text-3xl font-bold tracking-wide mr-6">ALTURA</a>
-      <a className={link} href="#/explorar?op=sale">Comprar</a><a className={link} href="#/explorar?op=rent">Alquilar</a><a className={link} href="#/explorar?op=temp">Temporal</a>
-      <span className="flex-1" />
-      {db.compare.length > 0 && <a className={link} href="#/comparar">Comparar ({db.compare.length})</a>}
-      {me?.role === 'admin' && <a className={link} href="#/admin">Admin</a>}
-      {me && me.role !== 'user' && <a className={link} href="#/agente">Panel</a>}
-      {me ? <><a className={link} href="#/cuenta">{me.name.split(' ')[0]}</a><button className={link} onClick={() => up(d => { d.session = undefined })}>Salir</button></> : <a className={btn} href="#/ingresar">Ingresar</a>}
-    </nav></header>
+    <Nav routeKey={key} />
     <main id="main" className="flex-1">{page}</main>
     <footer className="bg-forest text-white mt-20"><div className="max-w-7xl mx-auto px-4 py-10 flex flex-wrap justify-between gap-4 text-sm"><span className="font-serif text-2xl">ALTURA</span><span className="opacity-70">Demo con datos ficticios · Resistencia, Chaco</span></div></footer>
   </div>
@@ -56,10 +49,10 @@ function Card({ p }: { p: Property }) {
   return <article className="group border border-neutral-200 bg-white">
     <a href={`#/propiedad/${p.id}`} className="block overflow-hidden aspect-[4/3] bg-neutral-100"><img loading="lazy" src={p.images[0]} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" /></a>
     <div className="p-4"><div className="flex justify-between items-start gap-2"><h3 className="font-serif text-xl leading-tight"><a href={`#/propiedad/${p.id}`}>{p.title}</a></h3>
-      <button aria-label={fav ? 'Quitar de favoritos' : 'Guardar en favoritos'} aria-pressed={!!fav} className="text-xl" onClick={() => me ? up(d => { const l = d.favs[me.id] ||= []; d.favs[me.id] = l.includes(p.id) ? l.filter(x => x !== p.id) : [...l, p.id] }) : nav('ingresar')}>{fav ? '♥' : '♡'}</button></div>
+      <button aria-label={fav ? 'Quitar de favoritos' : 'Guardar en favoritos'} aria-pressed={!!fav} className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center text-2xl" onClick={() => me ? up(d => { const l = d.favs[me.id] ||= []; d.favs[me.id] = l.includes(p.id) ? l.filter(x => x !== p.id) : [...l, p.id] }) : nav('ingresar')}>{fav ? '♥' : '♡'}</button></div>
       <p className="mt-1 font-semibold text-forest">{money(p.price, p.op)}</p>
       <p className="text-sm text-neutral-600 mt-1">{p.area} m² · {p.beds ? `${p.beds} hab · ` : ''}{p.type}</p>
-      <label className="mt-3 flex items-center gap-2 text-xs text-neutral-600"><input type="checkbox" checked={cmp} disabled={!cmp && db.compare.length >= 3} onChange={() => up(d => { d.compare = cmp ? d.compare.filter(x => x !== p.id) : [...d.compare, p.id] })} />Comparar</label></div></article>
+      <label className="mt-1 flex min-h-[44px] items-center gap-2 text-sm text-neutral-600"><input type="checkbox" checked={cmp} disabled={!cmp && db.compare.length >= 3} onChange={() => up(d => { d.compare = cmp ? d.compare.filter(x => x !== p.id) : [...d.compare, p.id] })} />Comparar</label></div></article>
 }
 
 /* ---------- Home ---------- */
@@ -69,9 +62,9 @@ function Home() {
   const agents = db.users.filter(u => u.role === 'agent').slice(0, 4)
   return <>
     <section className="relative bg-black text-white"><img src="https://picsum.photos/seed/altura-hero/1800/900" alt="" className="absolute inset-0 w-full h-full object-cover opacity-45" />
-      <div className="relative max-w-7xl mx-auto px-4 py-24 md:py-36 hero-in"><h1 className="font-serif text-5xl md:text-7xl max-w-3xl leading-[1.02]">Un lugar a la altura de lo que buscás.</h1>
+      <div className="relative max-w-7xl mx-auto px-4 py-24 md:py-36 hero-in"><h1 className="font-serif text-4xl sm:text-5xl md:text-7xl max-w-3xl leading-[1.05]">Un lugar a la altura de lo que buscás.</h1>
         <form role="search" className="mt-10 bg-white text-black p-3 max-w-4xl" onSubmit={e => { e.preventDefault(); nav(`explorar?op=${op}&q=${encodeURIComponent(q)}&type=${type}`) }}>
-          <div role="tablist" className="flex gap-1 mb-3">{(Object.keys(OPS) as Op[]).map(o => <button type="button" role="tab" aria-selected={op === o} key={o} onClick={() => setOp(o)} className={`px-4 py-1.5 text-sm ${op === o ? 'bg-forest text-white' : 'hover:bg-neutral-100'}`}>{OPS[o]}</button>)}</div>
+          <div role="tablist" className="flex gap-1 mb-3">{(Object.keys(OPS) as Op[]).map(o => <button type="button" role="tab" aria-selected={op === o} key={o} onClick={() => setOp(o)} className={`min-h-[44px] px-4 py-1.5 text-sm ${op === o ? 'bg-forest text-white' : 'hover:bg-neutral-100'}`}>{OPS[o]}</button>)}</div>
           <div className="grid md:grid-cols-[1fr_200px_auto] gap-2"><input aria-label="Ubicación" className={inp} placeholder="Ciudad o barrio" value={q} onChange={e => setQ(e.target.value)} />
             <select aria-label="Tipo" className={inp} value={type} onChange={e => setType(e.target.value)}><option value="">Todos los tipos</option>{TYPES.map(t => <option key={t}>{t}</option>)}</select><button className={btn}>Buscar</button></div></form></div></section>
     <section className="max-w-7xl mx-auto px-4 py-16"><h2 className="font-serif text-4xl mb-8">Propiedades destacadas</h2><div className="grid md:grid-cols-3 gap-6">{feat.map(p => <Card key={p.id} p={p} />)}</div></section>
@@ -85,13 +78,16 @@ function Home() {
 function Explorer({ qs }: { qs: URLSearchParams }) {
   const { db, me, up } = useDB()
   const [f, setF] = useState<Filters>({ ...defaultFilters((qs.get('op') as Op) || 'sale'), q: qs.get('q') || '', type: qs.get('type') || '' })
-  const [page, setPage] = useState(1), [sel, setSel] = useState<string>(), set = <K extends keyof Filters>(k: K, v: Filters[K]) => { setF(x => ({ ...x, [k]: v })); setPage(1) }
+  const [page, setPage] = useState(1), [sel, setSel] = useState<string>(), [fo, setFo] = useState(false), set = <K extends keyof Filters>(k: K, v: Filters[K]) => { setF(x => ({ ...x, [k]: v })); setPage(1) }
   const res = useMemo(() => db.properties.filter(p => match(p, f)).sort(sorters[f.sort]), [db.properties, f]), PER = 6, pages = Math.max(1, Math.ceil(res.length / PER)), shown = res.slice((page - 1) * PER, page * PER)
   const lat = res.map(p => p.lat), lng = res.map(p => p.lng), pos = (p: Property) => ({ top: `${8 + 84 * (1 - (p.lat - Math.min(...lat)) / ((Math.max(...lat) - Math.min(...lat)) || 1))}%`, left: `${6 + 88 * (p.lng - Math.min(...lng)) / ((Math.max(...lng) - Math.min(...lng)) || 1)}%` })
   const cities = [...new Set(db.properties.map(p => p.city))]
+  const nAct = [f.q, f.type, f.min, f.max, f.area, f.age].filter(Boolean).length + (f.beds ? 1 : 0) + f.am.length
+  useEffect(() => { document.body.style.overflow = fo ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [fo])
   return <div className="max-w-7xl mx-auto px-4 py-8 grid lg:grid-cols-[280px_1fr] gap-8">
-    <aside aria-label="Filtros" className="space-y-4 text-sm">
-      <div role="tablist" className="flex">{(Object.keys(OPS) as Op[]).map(o => <button role="tab" aria-selected={f.op === o} key={o} onClick={() => set('op', o)} className={`flex-1 py-2 border ${f.op === o ? 'bg-forest text-white border-forest' : ''}`}>{OPS[o]}</button>)}</div>
+    <aside aria-label="Filtros" className={`space-y-4 text-sm ${fo ? 'fixed inset-0 z-50 overflow-y-auto bg-white p-4 pb-28' : 'hidden'} lg:static lg:z-auto lg:block lg:overflow-visible lg:p-0 lg:pb-0`}>
+      <div className="flex items-center justify-between lg:hidden"><h2 className="font-serif text-3xl">Filtros</h2><button className="min-h-[44px] px-3 underline" onClick={() => setFo(false)}>Cerrar</button></div>
+      <div role="tablist" className="flex">{(Object.keys(OPS) as Op[]).map(o => <button role="tab" aria-selected={f.op === o} key={o} onClick={() => set('op', o)} className={`min-h-[44px] flex-1 py-2 border ${f.op === o ? 'bg-forest text-white border-forest' : ''}`}>{OPS[o]}</button>)}</div>
       <Field label="Ubicación"><input className={inp} list="cities" value={f.q} onChange={e => set('q', e.target.value)} placeholder="Ciudad o barrio" /><datalist id="cities">{cities.map(c => <option key={c} value={c} />)}</datalist></Field>
       <Field label="Tipo"><select className={inp} value={f.type} onChange={e => set('type', e.target.value)}><option value="">Todos</option>{TYPES.map(t => <option key={t}>{t}</option>)}</select></Field>
       <div className="grid grid-cols-2 gap-2"><Field label="Precio mín."><input type="number" min={0} className={inp} value={f.min} onChange={e => set('min', e.target.value)} /></Field><Field label="Precio máx."><input type="number" min={0} className={inp} value={f.max} onChange={e => set('max', e.target.value)} /></Field></div>
@@ -100,15 +96,16 @@ function Explorer({ qs }: { qs: URLSearchParams }) {
       <fieldset><legend className="text-neutral-600">Amenities</legend>{AMENITIES.map(a => <label key={a} className="flex gap-2 py-0.5"><input type="checkbox" checked={f.am.includes(a)} onChange={() => set('am', f.am.includes(a) ? f.am.filter(x => x !== a) : [...f.am, a])} />{a}</label>)}</fieldset>
       <button className={btn2 + ' w-full'} onClick={() => { setF(defaultFilters(f.op)); setPage(1) }}>Limpiar filtros</button>
       <button className={btn + ' w-full'} onClick={() => { if (!me) return nav('ingresar'); const name = prompt('Nombre de la búsqueda', `${OPS[f.op]} ${f.type || 'propiedades'} ${f.q}`.trim()); if (name) up(d => { d.saved.push({ id: crypto.randomUUID(), userId: me.id, name, f, alert: true, at: Date.now() }); log(d, me.id, `Guardó la búsqueda "${name}"`) }) }}>Guardar búsqueda con alerta</button>
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-white p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden"><button className={btn + ' w-full'} onClick={() => setFo(false)}>Ver {res.length} resultados</button></div>
     </aside>
-    <section><div className="flex flex-wrap justify-between items-center gap-3 mb-5"><p aria-live="polite"><b>{res.length}</b> resultados</p>
-      <div className="flex gap-2"><select aria-label="Ordenar" className={inp + ' !w-auto'} value={f.sort} onChange={e => set('sort', e.target.value)}><option value="recent">Más recientes</option><option value="priceAsc">Menor precio</option><option value="priceDesc">Mayor precio</option><option value="area">Mayor superficie</option></select>
+    <section><div className="flex flex-wrap justify-between items-center gap-3 mb-5"><div className="flex items-center gap-3"><button className={btn2 + ' lg:hidden'} onClick={() => setFo(true)}>Filtros{nAct ? ` (${nAct})` : ''}</button><p aria-live="polite"><b>{res.length}</b> resultados</p></div>
+      <div className="flex flex-wrap gap-2"><select aria-label="Ordenar" className={inp + ' !w-auto'} value={f.sort} onChange={e => set('sort', e.target.value)}><option value="recent">Más recientes</option><option value="priceAsc">Menor precio</option><option value="priceDesc">Mayor precio</option><option value="area">Mayor superficie</option></select>
         {(['list', 'map'] as const).map(v => <button key={v} onClick={() => set('view', v)} aria-pressed={f.view === v} className={f.view === v ? btn : btn2}>{v === 'list' ? 'Lista' : 'Mapa'}</button>)}</div></div>
       {res.length === 0 ? <p className="py-16 text-neutral-600">No hay propiedades con esos filtros. Probá ampliar el precio o quitar amenities.</p> : f.view === 'map' ?
         <div className="grid md:grid-cols-[1fr_260px] gap-4"><div className="relative bg-forest-100 aspect-[4/3] border" role="group" aria-label="Mapa de resultados">{res.map(p => <button key={p.id} style={pos(p)} onClick={() => setSel(p.id)} aria-label={p.title} className={`absolute -translate-x-1/2 -translate-y-1/2 px-2 py-1 text-xs text-white ${sel === p.id ? 'bg-black scale-125' : 'bg-forest'} transition-transform`}>{p.op === 'sale' ? `${Math.round(p.price / 1000)}k` : p.price}</button>)}</div>
           <div>{(() => { const p = res.find(x => x.id === sel) || res[0]; return <><Card p={p} /><a className="text-sm underline mt-2 inline-block" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=15/${p.lat}/${p.lng}`}>Ver en OpenStreetMap</a></> })()}</div></div>
         : <><div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">{shown.map(p => <Card key={p.id} p={p} />)}</div>
-          <nav aria-label="Paginación" className="flex gap-1 mt-8">{Array.from({ length: pages }, (_, i) => <button key={i} aria-current={page === i + 1} onClick={() => setPage(i + 1)} className={`w-9 h-9 border ${page === i + 1 ? 'bg-forest text-white' : ''}`}>{i + 1}</button>)}</nav></>}
+          <nav aria-label="Paginación" className="mt-8 flex flex-wrap gap-1">{Array.from({ length: pages }, (_, i) => <button key={i} aria-current={page === i + 1} onClick={() => setPage(i + 1)} className={`h-11 w-11 border md:h-9 md:w-9 ${page === i + 1 ? 'bg-forest text-white' : ''}`}>{i + 1}</button>)}</nav></>}
     </section></div>
 }
 
@@ -133,14 +130,14 @@ function Detail({ id }: { id: string }) {
     if (form.name.trim().length < 2) er.name = 'Ingresá tu nombre'; if (!/^\S+@\S+\.\S+$/.test(form.email)) er.email = 'Email inválido'; if (form.message.trim().length < 10) er.message = 'Escribí al menos 10 caracteres'
     setErr(er); if (Object.keys(er).length) return
     up(d => { d.inquiries.push({ id: crypto.randomUUID(), propertyId: p.id, userId: me?.id, ...form, status: 'new', at: Date.now() }); if (me) log(d, me.id, `Consultó por "${p.title}"`) }); setSent(true) }
-  return <div className="max-w-7xl mx-auto px-4 py-8">
+  return <div className="mx-auto max-w-7xl px-4 pb-28 pt-8 lg:pb-8">
     {p.status !== 'approved' && <p className="bg-neutral-900 text-white px-4 py-2 mb-4 text-sm">Vista previa · estado: <Badge s={p.status} /></p>}
-    <div className="relative bg-neutral-100 aspect-[16/8]"><img src={p.images[i]} alt={`${p.title}, foto ${i + 1}`} className="w-full h-full object-cover" />
-      <button aria-label="Foto anterior" className="absolute left-3 top-1/2 bg-white w-10 h-10" onClick={() => setI((i + p.images.length - 1) % p.images.length)}>‹</button>
-      <button aria-label="Foto siguiente" className="absolute right-3 top-1/2 bg-white w-10 h-10" onClick={() => setI((i + 1) % p.images.length)}>›</button></div>
-    <div className="flex gap-2 mt-2">{p.images.map((s, k) => <button key={k} aria-label={`Ver foto ${k + 1}`} onClick={() => setI(k)} className={`w-24 aspect-[4/3] ${k === i ? 'ring-2 ring-forest' : 'opacity-60'}`}><img src={s} alt="" className="w-full h-full object-cover" /></button>)}</div>
+    <div className="relative bg-neutral-100 aspect-[4/3] md:aspect-[16/8]"><img src={p.images[i]} alt={`${p.title}, foto ${i + 1}`} className="w-full h-full object-cover" />
+      <button aria-label="Foto anterior" className="absolute left-3 top-1/2 h-11 w-11 -translate-y-1/2 bg-white" onClick={() => setI((i + p.images.length - 1) % p.images.length)}>‹</button>
+      <button aria-label="Foto siguiente" className="absolute right-3 top-1/2 h-11 w-11 -translate-y-1/2 bg-white" onClick={() => setI((i + 1) % p.images.length)}>›</button></div>
+    <div className="mt-2 flex gap-2 overflow-x-auto pb-1">{p.images.map((s, k) => <button key={k} aria-label={`Ver foto ${k + 1}`} onClick={() => setI(k)} className={`aspect-[4/3] w-24 shrink-0 ${k === i ? 'ring-2 ring-forest' : 'opacity-60'}`}><img src={s} alt="" className="w-full h-full object-cover" /></button>)}</div>
     <div className="grid lg:grid-cols-[1fr_360px] gap-10 mt-8"><div>
-      <div className="flex justify-between gap-4"><div><h1 className="font-serif text-4xl md:text-5xl">{p.title}</h1><p className="text-neutral-600 mt-1">{p.hood}, {p.city}</p></div>
+      <div className="flex flex-wrap justify-between gap-4"><div><h1 className="font-serif text-3xl md:text-5xl">{p.title}</h1><p className="text-neutral-600 mt-1">{p.hood}, {p.city}</p></div>
         <button className={btn2 + ' h-fit'} aria-pressed={!!fav} onClick={() => me ? up(d => { const l = d.favs[me.id] ||= []; d.favs[me.id] = l.includes(p.id) ? l.filter(x => x !== p.id) : [...l, p.id] }) : nav('ingresar')}>{fav ? '♥ Guardada' : '♡ Guardar'}</button></div>
       <p className="font-serif text-4xl text-forest mt-4">{money(p.price, p.op)}</p>
       <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 my-8 border-y py-5">{([['Superficie', `${p.area} m²`], ['Habitaciones', p.beds || '—'], ['Baños', p.baths], ['Antigüedad', p.age ? `${p.age} años` : 'A estrenar']] as [string, string | number][]).map(([a, b]) => <div key={a}><dt className="text-xs text-neutral-500">{a}</dt><dd className="font-semibold">{b}</dd></div>)}</dl>
@@ -153,12 +150,13 @@ function Detail({ id }: { id: string }) {
         <Field label="Tasa anual (%)"><input type="number" min={0} max={60} step={0.5} className={inp} value={rate} onChange={e => setRate(+e.target.value)} /></Field></div>
         <p className="mt-4">Cuota estimada: <b className="text-2xl text-forest">US$ {Math.round(monthly).toLocaleString('es-AR')}</b>/mes sobre US$ {Math.round(loan).toLocaleString('es-AR')}</p></div>}
     </div>
-    <aside className="space-y-4"><div className="border p-5 sticky top-20"><div className="flex gap-3 items-center"><img src={agent.photo} alt="" className="w-14 h-14 rounded-full object-cover" /><div><b>{agent.name}</b><p className="text-sm text-neutral-600">{agent.phone}</p></div></div>
+    <aside className="space-y-4"><div id="consulta" className="scroll-mt-20 border p-5 lg:sticky lg:top-20"><div className="flex gap-3 items-center"><img src={agent.photo} alt="" className="w-14 h-14 rounded-full object-cover" /><div><b>{agent.name}</b><p className="text-sm text-neutral-600">{agent.phone}</p></div></div>
       <a className={btn + ' block text-center mt-4'} target="_blank" rel="noreferrer" href={`https://wa.me/${agent.phone}?text=${encodeURIComponent(`Hola, me interesa "${p.title}" (${money(p.price, p.op)})`)}`}>Escribir por WhatsApp</a>
       {sent ? <p role="status" className="mt-4 bg-forest-100 p-3 text-sm">Consulta enviada. {agent.name.split(' ')[0]} te responderá pronto.</p> :
         <form onSubmit={send} noValidate className="mt-4 space-y-3"><h2 className="font-serif text-xl">Consultar</h2>
           {(['name', 'email'] as const).map(k => <Field key={k} label={k === 'name' ? 'Nombre' : 'Email'}><input className={inp} value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })} aria-invalid={!!err[k]} />{err[k] && <span role="alert" className="text-red-700 text-xs">{err[k]}</span>}</Field>)}
           <Field label="Mensaje"><textarea rows={4} className={inp} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} aria-invalid={!!err.message} />{err.message && <span role="alert" className="text-red-700 text-xs">{err.message}</span>}</Field><button className={btn + ' w-full'}>Enviar consulta</button></form>}</div></aside></div>
+    <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t bg-white p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden"><a className={btn + ' flex-1 text-center'} target="_blank" rel="noreferrer" href={`https://wa.me/${agent.phone}?text=${encodeURIComponent(`Hola, me interesa "${p.title}"`)}`}>WhatsApp</a><a className={btn2 + ' flex-1 text-center'} href="#consulta" onClick={e => { e.preventDefault(); document.getElementById('consulta')?.scrollIntoView({ behavior: 'smooth' }) }}>Consultar</a></div>
     <h2 className="font-serif text-3xl mt-16 mb-6">Propiedades similares</h2><div className="grid md:grid-cols-3 gap-6">{sim.map(s => <Card key={s.id} p={s} />)}</div></div>
 }
 
@@ -240,7 +238,7 @@ function Admin() {
   const setSt = (id: string, s: Status) => up(d => { const p = d.properties.find(x => x.id === id)!; p.status = s; log(d, d.session!, `${s === 'approved' ? 'Aprobó' : 'Rechazó'} "${p.title}"`) })
   const by = (k: 'status' | 'op' | 'city') => Object.entries(db.properties.reduce<Record<string, number>>((a, p) => (a[p[k]] = (a[p[k]] || 0) + 1, a), {}))
   return <div className="max-w-7xl mx-auto px-4 py-10"><h1 className="font-serif text-4xl">Administración</h1>
-    <div role="tablist" className="flex gap-1 my-6 border-b">{[['mod', `Moderación (${pend.length})`], ['users', 'Usuarios y agentes'], ['stats', 'Estadísticas'], ['log', 'Actividad']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-4 py-2 ${tab === k ? 'border-b-2 border-forest font-semibold' : ''}`}>{l}</button>)}</div>
+    <div role="tablist" className="my-6 flex gap-1 overflow-x-auto whitespace-nowrap border-b">{[['mod', `Moderación (${pend.length})`], ['users', 'Usuarios y agentes'], ['stats', 'Estadísticas'], ['log', 'Actividad']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-4 py-2 ${tab === k ? 'border-b-2 border-forest font-semibold' : ''}`}>{l}</button>)}</div>
     {tab === 'mod' && <ul className="divide-y border">{db.properties.filter(p => p.status !== 'draft').sort((a, b) => +(b.status === 'pending') - +(a.status === 'pending')).map(p => <li key={p.id} className="p-3 flex flex-wrap gap-3 items-center"><img src={p.images[0]} alt="" className="w-20 h-14 object-cover" /><div className="flex-1"><a className="underline" href={`#/propiedad/${p.id}`}>{p.title}</a><br /><span className="text-sm text-neutral-600">{db.users.find(u => u.id === p.agentId)?.name} · {money(p.price, p.op)}</span></div><Badge s={p.status} />
       {p.status !== 'approved' && <button className={btn} onClick={() => setSt(p.id, 'approved')}>Aprobar</button>}{p.status !== 'rejected' && <button className={btn2} onClick={() => setSt(p.id, 'rejected')}>Rechazar</button>}</li>)}</ul>}
     {tab === 'users' && <table className="w-full text-sm"><thead className="text-left border-b"><tr><th className="py-2">Nombre</th><th>Email</th><th>Rol</th><th /></tr></thead><tbody>{db.users.map(u => <tr key={u.id} className="border-b"><td className="py-2">{u.name}</td><td>{u.email}</td>
