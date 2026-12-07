@@ -16,7 +16,9 @@ export default function Nav({ routeKey }: { routeKey: string }) {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setOpen(false); btn.current?.focus() }
       if (e.key === 'Tab') {                                         // trampa de foco
-        const f = [...panel.current!.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')], a = f[0], z = f[f.length - 1]
+        const f = Array.from(
+          panel.current!.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')
+        ), a = f[0], z = f[f.length - 1]
         if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } } }
     const mq = matchMedia('(min-width:1024px)'), onMq = () => mq.matches && setOpen(false)
     addEventListener('keydown', key); mq.addEventListener('change', onMq)
